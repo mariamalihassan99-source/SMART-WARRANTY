@@ -10,6 +10,7 @@ const connectToDB = require('./config/db.js')
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
 const productRoutes = require('./routes/products.routes')
+const warrantyRoutes = require('./routes/warranty.routes')
 
 // Middleware
 app.use(
@@ -25,6 +26,7 @@ app.use(morgan('dev'))
 // Routes
 app.use('/auth',authRoutes)
 app.use('/products', productRoutes)
+app.use('/warranty', warrantyRoutes)
 
 
 
