@@ -20,8 +20,23 @@ const productSchema = new mongoose.Schema({
         required: true
     },
     category: {
-        type: String,
-        required: true
+  type: String,
+  required: true,
+  enum: [
+    'Electronics',
+    'Mobile Phones',
+    'Computers & Laptops',
+    'Home Appliances',
+    'Kitchen Appliances',
+    'Furniture',
+    'Gaming Devices',
+    'Cameras & Accessories',
+    'Watches',
+    'Cars',
+    'Motorcycles',
+    'Car Parts & Accessories',
+    'Other'
+  ]
     },
     price: {
         type: Number,
