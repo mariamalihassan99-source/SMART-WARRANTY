@@ -11,7 +11,7 @@ const connectToDB = require('./config/db.js')
 const authRoutes = require('./routes/auth.routes')
 const productRoutes = require('./routes/products.routes')
 const warrantyRoutes = require('./routes/warranty.routes')
-
+const receiptRoutes = require('./routes/receipt.routes')
 // Middleware
 app.use(
     cors({
@@ -27,6 +27,7 @@ app.use(morgan('dev'))
 app.use('/auth',authRoutes)
 app.use('/products', productRoutes)
 app.use('/warranty', warrantyRoutes)
+app.use('/receipt', receiptRoutes)
 
 
 
