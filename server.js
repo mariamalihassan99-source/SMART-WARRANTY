@@ -28,7 +28,7 @@ app.use('/auth',authRoutes)
 app.use('/products', productRoutes)
 app.use('/warranty', warrantyRoutes)
 app.use('/receipt', receiptRoutes)
-
+app.use('/uploads', express.static('uploads'))
 
 
 
