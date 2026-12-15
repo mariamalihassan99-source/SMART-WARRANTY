@@ -19,8 +19,7 @@ const createMaintenance = async (req, res) => {
 
 const getAllMaintenance = async (req, res) => {
     try {
-        const maintenanceRecords = await Maintenance.find();
-        res.status(200).json(maintenanceRecords);
+const maintenanceRecords = await Maintenance.find().populate("productId");        res.status(200).json(maintenanceRecords);
     } catch (error) {
         res.status(400).json({ error: error.message });
     }
