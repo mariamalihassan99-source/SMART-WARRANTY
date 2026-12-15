@@ -12,6 +12,7 @@ const authRoutes = require('./routes/auth.routes')
 const productRoutes = require('./routes/products.routes')
 const warrantyRoutes = require('./routes/warranty.routes')
 const receiptRoutes = require('./routes/receipt.routes')
+const maintenanceRoutes = require('./routes/maintenance.routes')
 // Middleware
 app.use(
     cors({
@@ -29,6 +30,7 @@ app.use('/auth',authRoutes)
 app.use('/products', productRoutes)
 app.use('/warranty', warrantyRoutes)
 app.use('/receipt', receiptRoutes);
+app.use('/maintenance', maintenanceRoutes);
 
 
 
