@@ -20,6 +20,7 @@ app.use(
 );
 app.use(express.json())
 app.use(morgan('dev'))
+app.use('/uploads', express.static('uploads'))
 
 
 
@@ -27,9 +28,7 @@ app.use(morgan('dev'))
 app.use('/auth',authRoutes)
 app.use('/products', productRoutes)
 app.use('/warranty', warrantyRoutes)
-app.use('/receipt', receiptRoutes)
-app.use('/uploads', express.static('uploads'))
-
+app.use('/receipt', receiptRoutes);
 
 
 
