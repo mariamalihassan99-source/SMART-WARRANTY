@@ -1,6 +1,5 @@
 
-const Notification = require("../../models/products/notification");
-
+const Notification = require("../models/products/Notification");
 // Create Notification
 const createNotification = async (req, res) => {
     try {
@@ -18,7 +17,7 @@ const getAllNotifications = async (req, res) => {
     try {
         const notifications = await Notification.find()
             .populate("user")
-            .populate("product");
+            .populate("product"); 
 
         res.status(200).json(notifications);
     } catch (error) {
