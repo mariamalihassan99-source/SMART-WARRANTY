@@ -14,10 +14,11 @@ const warrantySchema = new mongoose.Schema({
     required: true
   },
 
-  warrantyProvider: {
-    type: String,
-    required: true
-  },
+  warrantyId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Warranty",
+    required: false
+},
 
   startDate: {
     type: Date,

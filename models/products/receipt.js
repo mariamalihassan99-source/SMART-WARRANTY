@@ -1,5 +1,3 @@
-
-
 const mongoose = require("mongoose");
 
 const receiptSchema = new mongoose.Schema({
@@ -18,13 +16,34 @@ const receiptSchema = new mongoose.Schema({
     type: String
   },
 
+  purchaseDate: {
+    type: Date
+  },
+
+  productName: {
+    type: String
+  },
+
+  brand: {
+    type: String
+  },
+
+  price: {
+    type: Number
+  },
+
+  serialNumber: {
+    type: String
+  },
+
   uploadDate: {
     type: Date,
     default: Date.now
   },
 
   scanStatus: {
-    type: String
+    type: String,
+    default: "Pending"
   }
 });
 

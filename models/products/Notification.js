@@ -16,6 +16,11 @@ const notificationSchema = new mongoose.Schema({
         required: true
     },
 
+    warrantyId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Warranty"
+    },
+
     message: {
         type: String,
         required: true

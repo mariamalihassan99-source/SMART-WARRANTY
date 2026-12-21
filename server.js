@@ -5,7 +5,7 @@ const dotenv = require("dotenv").config() //this allows me to use my .env values
 const morgan = require('morgan')
 const cors = require('cors')
 const connectToDB = require('./config/db.js')
-
+const startWarrantyNotification = require("./utils/warrantyNotification");
 
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
@@ -39,10 +39,22 @@ app.use('/notification', NotificationRoutes)
 // connect to database and listen on Port 3000
 async function startServer() {
     const PORT = process.env.PORT || 3000;
-    await connectToDB();
 
-    app.listen(PORT, () => {
-        console.log(`App is running on port ${PORT}`);
-    });
+    try {
+        await connectToDB();
+
+        console.log("Connected to Database");
+
+        // Start warranty notification checker
+        startWarrantyNotification();
+
+        app.listen(PORT, () => {
+            console.log(`App is running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.log("Server Error:", error);
+    }
 }
+
 startServer();

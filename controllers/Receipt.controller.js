@@ -1,22 +1,53 @@
 
 
 const Receipt = require("../models/products/receipt");
+const scanReceipt = require("../utils/gemini");
 
 // Create Receipt
+
 const createReceipt = async (req, res) => {
   try {
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Please upload a receipt image"
+      });
+    }
+
+    // Scan receipt using Gemini AI
+    const extractedData = await scanReceipt(
+      req.file.path,
+      req.file.mimetype
+    );
+
+    // Save receipt and extracted information
     const receipt = new Receipt({
       product: req.body.product,
-      imageUrl: req.file ? `/uploads/${req.file.filename}` : "", // Set image URL if file is uploaded
-      extractedText: req.body.extractedText,
-      scanStatus: req.body.scanStatus
+      imageUrl: `/uploads/${req.file.filename}`,
+      extractedText: JSON.stringify(extractedData),
+      productName: extractedData.productName,
+      brand: extractedData.brand,
+      purchaseDate: extractedData.purchaseDate
+        ? new Date(extractedData.purchaseDate)
+        : null,
+      price: extractedData.price,
+      serialNumber: extractedData.serialNumber,
+      scanStatus: "Completed"
     });
 
     const newReceipt = await receipt.save();
 
-    res.status(201).json(newReceipt);
+    res.status(201).json({
+      message: "Receipt scanned successfully",
+      receipt: newReceipt
+    });
+
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    console.error("Receipt scanning error:", err);
+
+    res.status(500).json({
+      message: "Failed to scan receipt",
+      error: err.message
+    });
   }
 };
 

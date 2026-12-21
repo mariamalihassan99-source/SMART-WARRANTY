@@ -2,7 +2,6 @@ const cron = require("node-cron");
 
 const Warranty = require("../models/products/warranty");
 const Notification = require("../models/products/Notification");
-
 const checkWarrantyExpiry = async () => {
     try {
         const warranties = await Warranty.find();
@@ -14,8 +13,8 @@ const checkWarrantyExpiry = async () => {
         sevenDaysLater.setDate(today.getDate() + 7);
 
         for (const warranty of warranties) {
-            const expiryDate = new Date(warranty.expiryDate);
-
+       const expiryDate = new Date(warranty.expiryDate);
+       expiryDate.setHours(0, 0, 0, 0);
             // Check if warranty has expired
             if (expiryDate < today) {
                 warranty.status = "Expired";
