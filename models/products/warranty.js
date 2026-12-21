@@ -49,7 +49,12 @@ const warrantySchema = new mongoose.Schema({
 
   receiptUrl: {
     type: String
-  }
+  },
+  warrantyDocument: {
+  type: String,
+  default: ""
+}
+
 
 }, { timestamps: true });
 

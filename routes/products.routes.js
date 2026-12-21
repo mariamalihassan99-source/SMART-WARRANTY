@@ -18,7 +18,12 @@ router.get("/", verifyToken, productController.getAllProducts);
 //get a product by id
 router.get("/:id", verifyToken, productController.getProductById);
 //update a product by id
-router.put("/:id", verifyToken, productController.updateProduct);
+router.put(
+  "/:id",
+  verifyToken,
+  upload.single("productImage"),
+  productController.updateProduct
+);
 //delete a product by id
 router.delete("/:id", verifyToken, productController.deleteProduct);
 
