@@ -58,7 +58,11 @@ const productSchema = new mongoose.Schema({
   serialNumber: {
     type: String,
     required: false
-  }
+  },
+  imageUrl: {
+  type: String,
+  default: ""
+}
 
 }, { timestamps: true });
 

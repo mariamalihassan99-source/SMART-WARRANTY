@@ -4,9 +4,15 @@ const router = express.Router();
 const Product = require("../models/products/products");
 const verifyToken = require('../middleware/verifyToken');
 const productController = require("../controllers/product.controllers");
+const upload = require("../middleware/upload");
 
 //create a new product
-router.post("/", verifyToken, productController.createProduct);
+router.post(
+  "/",
+  verifyToken,
+  upload.single("productImage"),
+  productController.createProduct
+);
 //get all products
 router.get("/", verifyToken, productController.getAllProducts);
 //get a product by id

@@ -3,25 +3,26 @@ const Product = require("../models/products/products");
 
 
 const createProduct = async (req, res) => {
-    try {
-        const product = new Product({
-            userId: req.user._id,
-            productName: req.body.productName,
-            brand: req.body.brand,
-            category: req.body.category,
-            price: req.body.price,
-            purchaseDate: req.body.purchaseDate,
-            vendor: req.body.vendor,
-            serialNumber: req.body.serialNumber
-        });
+  try {
+    const product = new Product({
+      userId: req.user._id,
+      productName: req.body.productName,
+      brand: req.body.brand,
+      category: req.body.category,
+      price: req.body.price,
+      purchaseDate: req.body.purchaseDate,
+      vendor: req.body.vendor,
+      serialNumber: req.body.serialNumber,
+      imageUrl: req.file ? `/uploads/${req.file.filename}` : ""
+    });
 
-        const newProduct = await product.save();
+    const newProduct = await product.save();
 
-        res.status(201).json(newProduct);
+    res.status(201).json(newProduct);
 
-    } catch (err) {
-        res.status(400).json({ message: err.message });
-    }
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
 };
 const getAllProducts = async (req, res) => {
     try {
