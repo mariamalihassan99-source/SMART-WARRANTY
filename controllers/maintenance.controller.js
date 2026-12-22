@@ -1,19 +1,32 @@
 
 const Maintenance = require("../models/products/maintenance");
+const Product = require("../models/products/Product");
 
 // Create Maintenance Record
 const createMaintenance = async (req, res) => {
   try {
+    const product = await Product.findOne({
+      _id: req.body.productId,
+      userId: req.user._id
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        error: "Product not found or does not belong to you"
+      });
+    }
+
     const maintenance = new Maintenance({
       userId: req.user._id,
       productId: req.body.productId,
+      issueDescription: req.body.issueDescription,
       maintenanceDate: req.body.maintenanceDate,
-      description: req.body.description,
-      cost: req.body.cost,
-      vendor: req.body.vendor
+      repairCost: Number(req.body.repairCost),
+      status: req.body.status
     });
 
     await maintenance.save();
+
     res.status(201).json(maintenance);
 
   } catch (error) {
@@ -26,12 +39,12 @@ const getAllMaintenance = async (req, res) => {
   try {
     const maintenance = await Maintenance.find({
       userId: req.user._id
-    });
+    }).populate("productId");
 
-    res.json(maintenance);
+    res.status(200).json(maintenance);
 
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 };
 
@@ -41,7 +54,7 @@ const getMaintenanceById = async (req, res) => {
     const maintenance = await Maintenance.findOne({
       _id: req.params.id,
       userId: req.user._id
-    });
+    }).populate("productId");
 
     if (!maintenance) {
       return res.status(404).json({
@@ -59,20 +72,49 @@ const getMaintenanceById = async (req, res) => {
 // Update Maintenance Record
 const updateMaintenance = async (req, res) => {
   try {
-    const maintenance = await Maintenance.findOneAndUpdate(
-      {
-        _id: req.params.id,
-        userId: req.user._id
-      },
-      req.body,
-      { new: true, runValidators: true }
-    );
+    const maintenance = await Maintenance.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
 
     if (!maintenance) {
       return res.status(404).json({
         error: "Maintenance record not found"
       });
     }
+
+    if (req.body.productId) {
+      const product = await Product.findOne({
+        _id: req.body.productId,
+        userId: req.user._id
+      });
+
+      if (!product) {
+        return res.status(404).json({
+          error: "Product not found or does not belong to you"
+        });
+      }
+
+      maintenance.productId = req.body.productId;
+    }
+
+    if (req.body.issueDescription !== undefined) {
+      maintenance.issueDescription = req.body.issueDescription;
+    }
+
+    if (req.body.maintenanceDate !== undefined) {
+      maintenance.maintenanceDate = req.body.maintenanceDate;
+    }
+
+    if (req.body.repairCost !== undefined) {
+      maintenance.repairCost = Number(req.body.repairCost);
+    }
+
+    if (req.body.status !== undefined) {
+      maintenance.status = req.body.status;
+    }
+
+    await maintenance.save();
 
     res.status(200).json(maintenance);
 
