@@ -1,6 +1,6 @@
 
 const Maintenance = require("../models/products/maintenance");
-const Product = require("../models/products/Product");
+const Product = require("../models/products/product");
 
 // Create Maintenance Record
 const createMaintenance = async (req, res) => {
@@ -32,6 +32,7 @@ const createMaintenance = async (req, res) => {
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
+  console.log("Maintenance request body:", req.body);
 };
 
 // Get All Maintenance Records
