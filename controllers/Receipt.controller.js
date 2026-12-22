@@ -1,6 +1,6 @@
 
 const Receipt = require("../models/products/receipt");
-const Product = require("../models/products/Product");
+const Product = require("../models/products/product");
 const scanReceipt = require("../utils/gemini");
 
 // Create Receipt
