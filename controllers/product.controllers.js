@@ -1,5 +1,5 @@
 
-const Product = require("../models/products/products");
+const Product = require("../models/products/product");
 
 
 const createProduct = async (req, res) => {
@@ -24,15 +24,19 @@ const createProduct = async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 };
+// Get All Products
 const getAllProducts = async (req, res) => {
-    try {
-        const products = await Product.find();
-        res.json(products);
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
-};
+  try {
+    const products = await Product.find({
+      userId: req.user._id
+    });
 
+    res.json(products);
+
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
 
 const getProductById = async (req, res) => {
     try {

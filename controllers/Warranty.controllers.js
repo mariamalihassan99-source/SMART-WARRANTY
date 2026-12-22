@@ -1,9 +1,26 @@
 
 const Warranty = require("../models/products/warranty");
+const Product = require("../models/products/product");
+
+
+
 
 // Create Warranty
+
 const createWarranty = async (req, res) => {
   try {
+    // Check that the product belongs to the logged-in user
+    const product = await Product.findOne({
+      _id: req.body.productId,
+      userId: req.user._id
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found or does not belong to you"
+      });
+    }
+
     console.log("Uploaded file:", req.file);
 
     const warranty = new Warranty({
@@ -15,7 +32,6 @@ const createWarranty = async (req, res) => {
       durationUnit: req.body.durationUnit,
       expiryDate: req.body.expiryDate,
       receiptUrl: req.body.receiptUrl,
-
       warrantyDocument: req.file
         ? `/uploads/${req.file.filename}`
         : ""
@@ -30,6 +46,7 @@ const createWarranty = async (req, res) => {
     res.status(400).json({ message: err.message });
   }
 };
+
 
 // Get All Warranties
 const getAllWarranties = async (req, res) => {
@@ -73,16 +90,44 @@ const updateWarranty = async (req, res) => {
     });
 
     if (!warranty) {
-      return res.status(404).json({ message: "Warranty not found" });
+      return res.status(404).json({
+        message: "Warranty not found"
+      });
     }
 
-    warranty.productId = req.body.productId || warranty.productId;
-    warranty.warrantyProvider = req.body.warrantyProvider || warranty.warrantyProvider;
-    warranty.startDate = req.body.startDate || warranty.startDate;
-    warranty.duration = req.body.duration || warranty.duration;
-    warranty.durationUnit = req.body.durationUnit || warranty.durationUnit;
-    warranty.expiryDate = req.body.expiryDate || warranty.expiryDate;
-    warranty.receiptUrl = req.body.receiptUrl || warranty.receiptUrl;
+    // Check product ownership if product is being changed
+    if (req.body.productId) {
+      const product = await Product.findOne({
+        _id: req.body.productId,
+        userId: req.user._id
+      });
+
+      if (!product) {
+        return res.status(404).json({
+          message: "Product not found or does not belong to you"
+        });
+      }
+
+      warranty.productId = req.body.productId;
+    }
+
+    warranty.warrantyProvider =
+      req.body.warrantyProvider || warranty.warrantyProvider;
+
+    warranty.startDate =
+      req.body.startDate || warranty.startDate;
+
+    warranty.duration =
+      req.body.duration || warranty.duration;
+
+    warranty.durationUnit =
+      req.body.durationUnit || warranty.durationUnit;
+
+    warranty.expiryDate =
+      req.body.expiryDate || warranty.expiryDate;
+
+    warranty.receiptUrl =
+      req.body.receiptUrl || warranty.receiptUrl;
 
     if (req.file) {
       warranty.warrantyDocument = `/uploads/${req.file.filename}`;
@@ -97,7 +142,6 @@ const updateWarranty = async (req, res) => {
     res.status(400).json({ message: err.message });
   }
 };
-
 // Delete Warranty
 const deleteWarranty = async (req, res) => {
   try {

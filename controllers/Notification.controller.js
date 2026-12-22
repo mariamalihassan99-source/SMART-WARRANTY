@@ -1,9 +1,32 @@
-
 const Notification = require("../models/products/Notification");
+const Product = require("../models/products/product");
+const Warranty = require("../models/products/warranty");
 
 // Create Notification
 const createNotification = async (req, res) => {
     try {
+        const product = await Product.findOne({
+            _id: req.body.product,
+            userId: req.user._id
+        });
+
+        if (!product) {
+            return res.status(404).json({
+                error: "Product not found or does not belong to you"
+            });
+        }
+
+        const warranty = await Warranty.findOne({
+            _id: req.body.warrantyId,
+            userId: req.user._id
+        });
+
+        if (!warranty) {
+            return res.status(404).json({
+                error: "Warranty not found or does not belong to you"
+            });
+        }
+
         const notification = new Notification({
             user: req.user._id,
             product: req.body.product,
@@ -14,11 +37,11 @@ const createNotification = async (req, res) => {
         await notification.save();
 
         res.status(201).json(notification);
+
     } catch (error) {
         res.status(400).json({ error: error.message });
     }
 };
-
 // Get All Notifications
 const getAllNotifications = async (req, res) => {
     try {

@@ -66,4 +66,5 @@ const productSchema = new mongoose.Schema({
 
 }, { timestamps: true });
 
-module.exports = mongoose.model('Product', productSchema);
+//This prevents Mongoose from registering the same model twice
+module.exports = mongoose.models.Product || mongoose.model("Product", productSchema);

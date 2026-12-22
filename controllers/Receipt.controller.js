@@ -1,15 +1,26 @@
 
-
 const Receipt = require("../models/products/receipt");
+const Product = require("../models/products/Product");
 const scanReceipt = require("../utils/gemini");
 
 // Create Receipt
-
 const createReceipt = async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({
         message: "Please upload a receipt image"
+      });
+    }
+
+    // Check product ownership
+    const product = await Product.findOne({
+      _id: req.body.product,
+      userId: req.user._id
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found or does not belong to you"
       });
     }
 
@@ -19,8 +30,9 @@ const createReceipt = async (req, res) => {
       req.file.mimetype
     );
 
-    // Save receipt and extracted information
+    // Save receipt
     const receipt = new Receipt({
+      userId: req.user._id,
       product: req.body.product,
       imageUrl: `/uploads/${req.file.filename}`,
       extractedText: JSON.stringify(extractedData),
@@ -54,9 +66,12 @@ const createReceipt = async (req, res) => {
 // Get All Receipts
 const getAllReceipts = async (req, res) => {
   try {
-    const receipts = await Receipt.find().populate("product");
+    const receipts = await Receipt.find({
+      userId: req.user._id
+    }).populate("product");
 
     res.json(receipts);
+
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -65,13 +80,19 @@ const getAllReceipts = async (req, res) => {
 // Get Receipt By ID
 const getReceiptById = async (req, res) => {
   try {
-    const receipt = await Receipt.findById(req.params.id).populate("product");
+    const receipt = await Receipt.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    }).populate("product");
 
     if (!receipt) {
-      return res.status(404).json({ message: "Receipt not found" });
+      return res.status(404).json({
+        message: "Receipt not found"
+      });
     }
 
     res.json(receipt);
+
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -80,27 +101,49 @@ const getReceiptById = async (req, res) => {
 // Update Receipt
 const updateReceipt = async (req, res) => {
   try {
-    const receiptData = {
-      product: req.body.product,
-      extractedText: req.body.extractedText,
-      scanStatus: req.body.scanStatus
-    };
+    const receipt = await Receipt.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!receipt) {
+      return res.status(404).json({
+        message: "Receipt not found"
+      });
+    }
+
+    // Check ownership if product is changed
+    if (req.body.product) {
+      const product = await Product.findOne({
+        _id: req.body.product,
+        userId: req.user._id
+      });
+
+      if (!product) {
+        return res.status(404).json({
+          message: "Product not found or does not belong to you"
+        });
+      }
+
+      receipt.product = req.body.product;
+    }
+
+    if (req.body.extractedText !== undefined) {
+      receipt.extractedText = req.body.extractedText;
+    }
+
+    if (req.body.scanStatus !== undefined) {
+      receipt.scanStatus = req.body.scanStatus;
+    }
 
     if (req.file) {
-      receiptData.imageUrl = `/uploads/${req.file.filename}`;
+      receipt.imageUrl = `/uploads/${req.file.filename}`;
     }
 
-    const updatedReceipt = await Receipt.findByIdAndUpdate(
-      req.params.id,
-      receiptData,
-      { new: true, runValidators: true }
-    );
-
-    if (!updatedReceipt) {
-      return res.status(404).json({ message: "Receipt not found" });
-    }
+    const updatedReceipt = await receipt.save();
 
     res.json(updatedReceipt);
+
   } catch (err) {
     res.status(400).json({ message: err.message });
   }
@@ -109,13 +152,21 @@ const updateReceipt = async (req, res) => {
 // Delete Receipt
 const deleteReceipt = async (req, res) => {
   try {
-    const deletedReceipt = await Receipt.findByIdAndDelete(req.params.id);
+    const deletedReceipt = await Receipt.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id
+    });
 
     if (!deletedReceipt) {
-      return res.status(404).json({ message: "Receipt not found" });
+      return res.status(404).json({
+        message: "Receipt not found"
+      });
     }
 
-    res.json({ message: "Receipt deleted successfully" });
+    res.json({
+      message: "Receipt deleted successfully"
+    });
+
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

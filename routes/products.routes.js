@@ -1,7 +1,7 @@
 
 const express = require("express");
 const router = express.Router();
-const Product = require("../models/products/products");
+const Product = require("../models/products/product");
 const verifyToken = require('../middleware/verifyToken');
 const productController = require("../controllers/product.controllers");
 const upload = require("../middleware/upload");
