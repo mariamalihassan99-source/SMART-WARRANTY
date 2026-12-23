@@ -12,7 +12,6 @@ const createReceipt = async (req, res) => {
       });
     }
 
-    // Check product ownership
     const product = await Product.findOne({
       _id: req.body.product,
       userId: req.user._id
@@ -24,13 +23,11 @@ const createReceipt = async (req, res) => {
       });
     }
 
-    // Scan receipt using Gemini AI
     const extractedData = await scanReceipt(
       req.file.path,
       req.file.mimetype
     );
 
-    // Save receipt
     const receipt = new Receipt({
       userId: req.user._id,
       product: req.body.product,
@@ -70,7 +67,7 @@ const getAllReceipts = async (req, res) => {
       userId: req.user._id
     }).populate("product");
 
-    res.json(receipts);
+    res.status(200).json(receipts);
 
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -91,7 +88,7 @@ const getReceiptById = async (req, res) => {
       });
     }
 
-    res.json(receipt);
+    res.status(200).json(receipt);
 
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -101,6 +98,9 @@ const getReceiptById = async (req, res) => {
 // Update Receipt
 const updateReceipt = async (req, res) => {
   try {
+    console.log("Update receipt body:", req.body);
+    console.log("Uploaded file:", req.file);
+
     const receipt = await Receipt.findOne({
       _id: req.params.id,
       userId: req.user._id
@@ -112,7 +112,6 @@ const updateReceipt = async (req, res) => {
       });
     }
 
-    // Check ownership if product is changed
     if (req.body.product) {
       const product = await Product.findOne({
         _id: req.body.product,
@@ -142,10 +141,18 @@ const updateReceipt = async (req, res) => {
 
     const updatedReceipt = await receipt.save();
 
-    res.json(updatedReceipt);
+    res.status(200).json({
+      message: "Receipt updated successfully",
+      receipt: updatedReceipt
+    });
 
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    console.error("Update receipt error:", err);
+
+    res.status(500).json({
+      message: "Failed to update receipt",
+      error: err.message
+    });
   }
 };
 
@@ -163,7 +170,7 @@ const deleteReceipt = async (req, res) => {
       });
     }
 
-    res.json({
+    res.status(200).json({
       message: "Receipt deleted successfully"
     });
 

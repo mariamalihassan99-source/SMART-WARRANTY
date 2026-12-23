@@ -52,4 +52,6 @@ const receiptSchema = new mongoose.Schema({
   }
 });
 
-module.exports = mongoose.model("Receipt", receiptSchema);
+module.exports =
+  mongoose.models.Receipt ||
+  mongoose.model("Receipt", receiptSchema);
